@@ -1,0 +1,53 @@
+# vault-weaver configuration — copy to `vaultweaver.yaml` and edit.
+# Values like ${NOTION_TOKEN} are read from the environment at runtime, so no secret
+# ever lives in this file. Relative paths resolve against this file's directory.
+
+notion:
+  # Notion internal-integration token. Create one at https://www.notion.so/my-integrations
+  # and share each root page/database with the integration. See references/notion-setup.md.
+  token: ${NOTION_TOKEN}
+
+  # One entry per top-level subtree. `id` is a Notion page OR database id (32 hex chars);
+  # `name` becomes the top-level folder in the wiki.
+  roots:
+    - id: "00000000000000000000000000000000"
+      name: "Docs"
+    # - id: "11111111111111111111111111111111"
+    #   name: "Knowledge Base"
+
+  # Page titles to skip entirely (e.g. private/internal pages).
+  exclude_titles:
+    - "Private"
+
+wiki:
+  # Option A (default): a folder inside the CURRENT git repo. Only this folder is committed.
+  dir: "./wiki"
+  assets_subdir: "_assets"     # downloaded images/files go here, next to each page
+
+  # Option B: a SEPARATE git repo (cloned into .vaultweaver/clones/). Uncomment to use
+  # instead of `dir` — handy for a dedicated team-vault that members open in Obsidian.
+  # repo:
+  #   url: "git@github.com:you/team-vault.git"
+  #   branch: "main"
+  #   subdir: "."
+
+# Optional LLM layer (claude -p). Every step degrades to pure code if `claude` is absent
+# or a step is set to false. The LLM only ever sees CHANGED documents, truncated.
+llm:
+  command: "claude"
+  model: "claude-haiku-4-5-20251001"   # a cheap model is plenty for summaries/tags
+  max_chars: 12000                      # truncate doc content sent to the model
+  content_map: true                     # regenerate the README content-map index
+  digest: true                          # one-line commit-message digest of changes
+  tags: true                            # suggest Obsidian frontmatter tags for changed docs
+
+git:
+  author_name: "vault-weaver"
+  author_email: "vault-weaver@users.noreply.github.com"
+  commit_prefix: "docs(wiki): "
+  push: true                            # push after committing (needs a configured remote)
+
+# Optional: fold project status into `scripts/bootstrap.py` output.
+bootstrap:
+  state_files: []                       # e.g. ["state.json", "docs/STATUS.md"]
+  git_log_count: 12

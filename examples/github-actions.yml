@@ -1,0 +1,52 @@
+# vault-weaver — GitHub Actions workflow
+#
+# Syncs Notion (the single source of truth) into this repo's Git Markdown wiki
+# twice daily, then commits and pushes the result back to the repo.
+#
+# Drop this file at .github/workflows/vault-weaver.yml in the repo that holds your
+# wiki/ folder (the default wiki.dir target in config.example.yaml).
+
+name: vault-weaver sync
+
+on:
+  schedule:
+    # 09:00 and 18:00 UTC every day. cron in Actions is always UTC; adjust the
+    # hours for your timezone. Note: scheduled runs use the default branch only.
+    - cron: "0 9,18 * * *"
+  # Allow a manual run from the Actions tab.
+  workflow_dispatch:
+
+# scripts/sync.py commits and pushes the wiki, so the job's GITHUB_TOKEN needs
+# write access to repository contents. Without this, the push step is rejected.
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      # Check out the repo. persist-credentials keeps the GITHUB_TOKEN configured
+      # for git so the push performed by sync.py is authenticated.
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          # Full history makes the digest step (git log diff) and pushes reliable.
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Run the head-less sync. NOTION_TOKEN comes from a repository secret
+      # (Settings -> Secrets and variables -> Actions -> New repository secret,
+      # named NOTION_TOKEN). config.example.yaml reads it via ${NOTION_TOKEN}.
+      # Use --no-llm here unless the claude CLI is installed in the runner.
+      - name: Sync Notion into the wiki
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: python scripts/sync.py --auto --no-llm

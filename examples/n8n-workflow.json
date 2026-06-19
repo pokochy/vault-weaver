@@ -1,0 +1,47 @@
+{
+  "name": "vault-weaver sync",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9,18 * * *"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Schedule 09:00 & 18:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "command": "cd /opt/vault-weaver && NOTION_TOKEN=\"$NOTION_TOKEN\" python scripts/sync.py --auto"
+      },
+      "id": "execute-sync",
+      "name": "Run vault-weaver sync",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [520, 300]
+    }
+  ],
+  "connections": {
+    "Schedule 09:00 & 18:00": {
+      "main": [
+        [
+          {
+            "node": "Run vault-weaver sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "active": false
+}

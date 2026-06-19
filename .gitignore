@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv*/
+venv/
+.pytest_cache/
+
+# vault-weaver runtime
+.vaultweaver/                 # cloned separate-repo targets, scratch
+**/.vaultweaver-cache.json    # per-wiki content hash + summary cache
+vaultweaver.yaml              # the user's real config (ship config.example.yaml instead)
+.env

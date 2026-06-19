@@ -1,0 +1,30 @@
+# vault-weaver — crontab example
+#
+# Runs the Notion -> Git Markdown wiki sync twice daily, at 09:00 and 18:00.
+# vault-weaver is head-less by design (see scripts/sync.py), so cron is a natural fit.
+#
+# Install with:  crontab -e   (paste the lines below, edit the paths/token)
+# Verify with:   crontab -l
+#
+# NOTES
+# - cron runs with a minimal environment, so set NOTION_TOKEN explicitly here.
+#   (config.example.yaml reads it via ${NOTION_TOKEN}.) Prefer a restricted
+#   secrets file over an inline token if other users can read this crontab.
+# - Use an ABSOLUTE path for the project directory; cron does not cd for you.
+# - Always run scripts/sync.py with python from the project's virtualenv if you use one
+#   (e.g. /opt/vault-weaver/.venv/bin/python) so requirements.txt deps are on the path.
+# - The >> ... 2>&1 redirect appends stdout and stderr to a log file you can tail
+#   to confirm each run; rotate or truncate it periodically.
+# - cron fields:  minute hour day-of-month month day-of-week  command
+
+# Export the Notion integration token for both jobs (one line, no spaces around =).
+NOTION_TOKEN=secret_your_notion_integration_token_here
+
+# 09:00 every day — sync Notion into the wiki, commit, and push.
+0 9 * * *  cd /opt/vault-weaver && python scripts/sync.py --auto >> /var/log/vault-weaver.log 2>&1
+
+# 18:00 every day — same sync.
+0 18 * * * cd /opt/vault-weaver && python scripts/sync.py --auto >> /var/log/vault-weaver.log 2>&1
+
+# Equivalent single line for both times (uncomment to use instead of the two above):
+# 0 9,18 * * * cd /opt/vault-weaver && python scripts/sync.py --auto >> /var/log/vault-weaver.log 2>&1

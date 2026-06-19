@@ -1,0 +1,10 @@
+# Core (required)
+notion-client>=2.0
+PyYAML>=6.0
+requests>=2.28
+
+# Optional — attachment conversion (PDF/DOCX/PPTX/XLSX -> Markdown).
+# Install if your Notion pages embed uploaded office/PDF files:
+#   pip install markitdown pdfminer.six
+# markitdown>=0.0.1a2
+# pdfminer.six>=20231228

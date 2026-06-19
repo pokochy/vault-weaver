@@ -1,0 +1,10 @@
+{
+  "name": "vault-weaver",
+  "version": "0.1.0",
+  "description": "Sync a Notion workspace (single source of truth) into a Git Markdown wiki and Obsidian vault, with optional LLM content-map indexing. The sync is pure deterministic Python; claude -p runs only on changed documents to save tokens.",
+  "author": { "name": "pokochy" },
+  "homepage": "https://github.com/pokochy/vault-weaver",
+  "repository": "https://github.com/pokochy/vault-weaver",
+  "license": "MIT",
+  "keywords": ["notion", "obsidian", "git", "wiki", "knowledge-management", "sync", "ssot"]
+}
